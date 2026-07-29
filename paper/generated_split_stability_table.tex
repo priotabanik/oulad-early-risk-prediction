@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\caption{Performance across repeated presentation-level splits at day 84. Intervals are empirical 2.5th--97.5th percentiles across splits.}
+\label{tab:split-stability}
+\small
+\begin{tabular}{llccc}
+\toprule
+Model & Metric & Mean & SD & 95\% split interval \\
+\midrule
+Gradient boosting & Brier & 0.166 & 0.028 & [0.141, 0.230] \\
+Gradient boosting & PR--AUC & 0.801 & 0.041 & [0.716, 0.859] \\
+Gradient boosting & Precision & 0.511 & 0.053 & [0.444, 0.603] \\
+Gradient boosting & Recall & 0.923 & 0.043 & [0.840, 0.977] \\
+Gradient boosting & ROC--AUC & 0.828 & 0.029 & [0.771, 0.870] \\
+\midrule
+Logistic regression & Brier & 0.185 & 0.035 & [0.149, 0.264] \\
+Logistic regression & PR--AUC & 0.795 & 0.040 & [0.709, 0.845] \\
+Logistic regression & Precision & 0.518 & 0.073 & [0.424, 0.640] \\
+Logistic regression & Recall & 0.890 & 0.099 & [0.676, 0.999] \\
+Logistic regression & ROC--AUC & 0.821 & 0.032 & [0.754, 0.858] \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\caption{Bootstrap confidence intervals on the primary held-out presentation split.}
+\label{tab:bootstrap-ci}
+\small
+\begin{tabular}{llcc}
+\toprule
+Model & Metric & Estimate & 95\% bootstrap CI \\
+\midrule
+Gradient boosting & Brier & 0.187 & [0.180, 0.193] \\
+Gradient boosting & $F_1$ & 0.608 & [0.593, 0.624] \\
+Gradient boosting & PR--AUC & 0.740 & [0.721, 0.758] \\
+Gradient boosting & Precision & 0.447 & [0.431, 0.462] \\
+Gradient boosting & Recall & 0.953 & [0.944, 0.963] \\
+Gradient boosting & ROC--AUC & 0.787 & [0.774, 0.801] \\
+Gradient boosting & Specificity & 0.247 & [0.232, 0.263] \\
+\midrule
+Logistic regression & Brier & 0.245 & [0.237, 0.253] \\
+Logistic regression & $F_1$ & 0.570 & [0.556, 0.585] \\
+Logistic regression & PR--AUC & 0.763 & [0.745, 0.781] \\
+Logistic regression & Precision & 0.400 & [0.386, 0.414] \\
+Logistic regression & Recall & 0.995 & [0.992, 0.998] \\
+Logistic regression & ROC--AUC & 0.792 & [0.779, 0.806] \\
+Logistic regression & Specificity & 0.049 & [0.041, 0.057] \\
+\bottomrule
+\end{tabular}
+\end{table*}
