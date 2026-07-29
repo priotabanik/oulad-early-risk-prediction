@@ -458,7 +458,9 @@ def safe_one_hot_encoder() -> OneHotEncoder:
         return OneHotEncoder(handle_unknown="ignore", sparse=False)
 
 
-def get_feature_columns(df: pd.DataFrame) -> tuple[list[str], list[str]]:
+def get_feature_columns(
+    df: pd.DataFrame,
+) -> tuple[list[str], list[str]]:
     excluded = {
         "target_risk",
         "target_fail_only",
@@ -466,18 +468,43 @@ def get_feature_columns(df: pd.DataFrame) -> tuple[list[str], list[str]]:
         "id_student",
         "presentation_group",
         "checkpoint_day",
-        # Direct target leakage or post-outcome information:
         "date_unregistration",
     }
 
-    candidate = [c for c in df.columns if c not in excluded]
+    candidate = [
+        column
+        for column in df.columns
+        if column not in excluded
+        and not str(column).startswith("target_")
+    ]
 
     categorical = [
-        c
-        for c in candidate
-        if df[c].dtype == "object" or str(df[c].dtype).startswith("category")
+        column
+        for column in candidate
+        if df[column].dtype == "object"
+        or str(df[column].dtype).startswith("category")
     ]
-    numeric = [c for c in candidate if c not in categorical]
+
+    numeric = [
+        column
+        for column in candidate
+        if column not in categorical
+    ]
+
+    all_features = numeric + categorical
+
+    assert not any(
+        str(column).startswith("target_")
+        for column in all_features
+    ), "Target leakage detected: a target column entered the feature set."
+
+    assert "final_result" not in all_features, (
+        "Target leakage detected: final_result entered the feature set."
+    )
+
+    assert "date_unregistration" not in all_features, (
+        "Target leakage detected: date_unregistration entered the feature set."
+    )
 
     return numeric, categorical
 
