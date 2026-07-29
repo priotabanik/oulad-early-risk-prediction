@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Please cite this repository and the original OULAD dataset paper."
+title: "Landmark-Based Early Prediction of Composite Academic Risk on OULAD"
+type: software
+authors:
+  - family-names: "Banik"
+    given-names: "Priota"
+year: 2026
+version: 0.2.0
+license: MIT
+abstract: >-
+  Reproducible code and manuscript for leakage-controlled landmark prediction
+  of failure or withdrawal in OULAD, including presentation-held-out testing,
+  calibration, interpretability, subgroup error auditing, and intervention
+  capacity analysis.
+keywords:
+  - learning analytics
+  - educational data mining
+  - early warning systems
+  - OULAD
+  - academic risk
+  - algorithmic fairness
+repository-code: "https://github.com/USERNAME/oulad-early-risk-prediction"

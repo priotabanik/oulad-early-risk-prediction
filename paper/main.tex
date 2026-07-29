@@ -1,0 +1,415 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{balance}
+
+\hypersetup{hidelinks}
+\graphicspath{{figures/}}
+\input{generated_results_macros.tex}
+
+\newcommand{\dataset}{Open University Learning Analytics Dataset}
+\newcommand{\AUC}{\mathrm{AUC}}
+\newcommand{\FNR}{\mathrm{FNR}}
+\newcommand{\FPR}{\mathrm{FPR}}
+
+\title{Landmark-Based Early Prediction of Composite Academic Risk under
+Course-Presentation Shift: Intervention Burden and Subgroup Error Auditing on OULAD}
+
+\author{%
+\IEEEauthorblockN{Priota Banik}
+\IEEEauthorblockA{Independent Researcher\\
+Email: \texttt{[add email before submission]}}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Early-warning models can support timely academic intervention, but their reported performance may be inflated when future information or already-observed withdrawals enter the prediction cohort. We present a leakage-controlled landmark analysis of academic risk in the Open University Learning Analytics Dataset. Risk is defined as failure or withdrawal, and students who had already withdrawn by a checkpoint are excluded from that checkpoint's prediction cohort. Demographic, virtual-learning-environment, and assessment features are constructed at days 14, 28, 56, and 84. Entire course presentations are held out for validation and testing, and decision thresholds are selected on validation data using the $F_2$ score. Among the evaluated models, gradient boosting at day 84 achieved recall of \BestRecall{}, precision of \BestPrecision{}, $F_1=\BestFOne$, ROC--AUC of \BestROCAUC{}, and PR--AUC of \BestPRAUC{} on \TestStudents{} held-out student--presentation records. The high-recall threshold also produced specificity of only \BestSpecificity{}, showing that missed-risk reduction can impose a substantial intervention burden. Assessment timing and score features were the most influential predictors. Subgroup audits found small false-negative-rate gaps for gender and disability but larger false-positive-rate differences across gender, prior education, and deprivation bands. These results support the use of temporally valid, presentation-held-out evaluation and caution against interpreting high recall as sufficient evidence for deployment.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Educational data mining, early-warning systems, learning analytics, student risk, calibration, interpretability, algorithmic fairness.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Online learning environments record assessment submissions, resource access,
+and virtual-learning-environment (VLE) activity that can be used to identify
+students at risk of failure or withdrawal. Such predictions are useful only
+when they are made early enough for meaningful support and when the data
+available at the prediction time are respected. A model evaluated with future
+assessment information, post-checkpoint activity, or students who have
+already withdrawn does not represent a genuine early-warning setting.
+
+A second challenge is that aggregate discrimination metrics do not describe
+the operational consequences of a risk model. An institution may lower the
+decision threshold to identify more at-risk students, increasing recall, but
+this can also flag many successful students. Calibration, precision,
+specificity, and subgroup error rates are therefore necessary complements to
+ROC--AUC. In educational settings, these errors have different implications:
+false negatives may deny support to students who need it, whereas false
+positives consume limited advising resources and may stigmatize students.
+
+We study these issues using the \dataset{} (OULAD), which links demographics,
+course registrations, assessments, course metadata, and VLE interactions
+across multiple Open University course presentations \cite{kuzilek2017oulad}.
+The analysis defines four landmark checkpoints and predicts the final outcome
+only among students who remain registered at each checkpoint. Course
+presentations, rather than individual rows, are separated across training,
+validation, and testing to assess transfer beyond the presentations used for
+model fitting.
+
+The research questions are:
+\begin{itemize}[leftmargin=*]
+\item \textbf{RQ1:} How well can academic risk be predicted at days 14, 28, 56,
+and 84 under a leakage-controlled landmark design?
+\item \textbf{RQ2:} Which demographic, behavioral, and assessment feature
+families contribute most to discrimination?
+\item \textbf{RQ3:} Which individual features are most influential?
+\item \textbf{RQ4:} How do false-negative and false-positive rates vary across
+student groups?
+\end{itemize}
+
+The paper contributes: (i) a temporally valid landmark cohort construction
+that removes withdrawals already observed by each checkpoint; (ii) a
+presentation-held-out comparison of classical tabular classifiers; (iii) a
+joint analysis of discrimination, calibration, intervention-oriented
+thresholds, and feature-family ablation; and (iv) subgroup error estimates
+with bootstrap confidence intervals. The analysis is intended as decision
+support for human advisors, not automated adverse decision making.
+
+\section{Related Work}
+OULAD was introduced as a public benchmark combining student demographics,
+assessment records, registrations, course metadata, and VLE interactions
+\cite{kuzilek2017oulad}. Reviews of academic-outcome prediction show that
+machine-learning studies vary substantially in outcome definitions, feature
+availability, class balance, and validation design, which complicates direct
+comparison \cite{alturki2022survey}. Cross-course studies further show that
+models evaluated within one offering may not retain the same performance on
+new course contexts \cite{conijn2017blended,santos2023portable}. We therefore
+hold out entire course presentations rather than randomly splitting rows.
+
+Interpretability and probability reliability have become central concerns in
+academic-risk modeling. Dsilva et al. applied explainable boosting machines
+to OULAD and evaluated earliness, stability, fairness, and explanation
+faithfulness \cite{dsilva2023trustworthy}. Nagy and Molontay combined dropout
+prediction with model-agnostic explanations and explicit probability
+calibration \cite{nagy2024interpretable}. Our analysis similarly separates
+predictive ranking, probability quality, and explanatory attribution, while
+avoiding causal interpretations of feature importance.
+
+Fairness concerns are also central because early-warning decisions determine
+who is contacted, prioritized, or potentially stigmatized. Educational
+fairness work emphasizes that measurement, model training, thresholds, and
+the intervention itself can each create inequity
+\cite{kizilcec2020fairness,lee2020tradeoffs}. We therefore treat subgroup
+metrics as audits under a specified operating policy rather than as proof that
+a model is substantively fair. Both false-negative and false-positive burdens
+are reported with uncertainty.
+
+Temporal leakage can arise when post-cutoff events enter aggregation or when
+students whose outcomes are already observed remain in a nominally early
+prediction cohort \cite{kaufman2012leakage}. A recent OULAD protocol, LEAP,
+formalizes cutoff-first truncation and demonstrates that post-cutoff assessment
+information can inflate early performance \cite{le2026leap}. A separate
+recent OULAD study integrates calibration, fairness uncertainty, selective
+prediction, and capacity-based withdrawal alerting
+\cite{wu2026calibrated}. These studies narrow the novelty available to new
+OULAD benchmarks. Our distinct focus is the combination of: (i) landmark risk
+sets that remove withdrawals already observed by each checkpoint; (ii) a
+composite operational outcome of failure or later withdrawal, followed by
+outcome-specific sensitivity analyses; (iii) transfer under held-out course
+presentations; and (iv) explicit quantification of the false-positive and
+workload consequences of recall-oriented threshold selection.
+
+\section{Problem Formulation}
+Let $i$ index a student--course-presentation record. The binary label is
+\begin{equation}
+Y_i =
+\begin{cases}
+1, & \text{Fail or Withdrawn},\\
+0, & \text{Pass or Distinction}.
+\end{cases}
+\end{equation}
+At checkpoint $t\in\{14,28,56,84\}$ days, the eligible cohort contains only
+students whose withdrawal date is missing or later than $t$. The withdrawal
+date is used for eligibility but is never used as a model feature.
+
+Let $X_i^{(t)}$ contain only information observed on or before day $t$. A
+classifier estimates $p_i^{(t)}=\Pr(Y_i=1\mid X_i^{(t)})$. Binary predictions
+are generated by
+\begin{equation}
+\widehat{Y}_i^{(t)}=\mathbb{I}[p_i^{(t)}\ge \tau_t],
+\end{equation}
+where $\tau_t$ is chosen using validation data only. We optimize validation
+$F_2$, which weights recall more strongly than precision:
+\begin{equation}
+F_2 = 5\frac{\mathrm{Precision}\times \mathrm{Recall}}
+{4\,\mathrm{Precision}+\mathrm{Recall}}.
+\end{equation}
+
+We report accuracy, precision, recall, $F_1$, $F_2$, ROC--AUC, PR--AUC,
+specificity, and Brier score. For subgroup $a$,
+\begin{align}
+\FNR(a)&=\Pr(\widehat{Y}=0\mid Y=1,A=a),\\
+\FPR(a)&=\Pr(\widehat{Y}=1\mid Y=0,A=a).
+\end{align}
+These quantities are descriptive audits and do not establish causal
+discrimination.
+
+\section{Data and Methods}
+\subsection{Dataset and Outcome Distribution}
+OULAD contains 32,593 student--presentation records across 22 course
+presentations \cite{kuzilek2017oulad}. The final outcomes comprise 12,361
+passes, 3,024 distinctions, 7,052 failures, and 10,156 withdrawals. The raw
+tables include 10,655,280 student--VLE interaction rows and 173,912 student
+assessment rows.
+
+\subsection{Landmark Cohorts}
+The eligible population decreases as already-observed withdrawals are removed:
+28,119 records at day 14, 27,538 at day 28, 26,522 at day 56, and 25,724 at
+day 84. The held-out test cohort contains 5,063, 4,997, 4,837, and 4,693
+records at the four checkpoints, respectively. Test risk prevalence declines
+from 43.4\% at day 14 to 38.9\% at day 84, partly because early withdrawals
+leave the risk set.
+
+\subsection{Features}
+Static features include gender, region, highest prior education, deprivation
+band, age band, previous attempts, studied credits, disability status,
+registration timing, module, presentation, and course length. VLE features
+include cumulative clicks, active days, resources visited, activity-type
+diversity, last active day, mean clicks per active day, and clicks by resource
+type. Assessment features include submissions, score summaries, completed
+weight, weighted score, late submissions, last submission day, and score by
+assessment type. Missing numeric values are median-imputed, missing
+categorical values are mode-imputed, numeric features are standardized, and
+categorical features are one-hot encoded.
+
+\subsection{Models and Splitting}
+We compare a majority classifier, class-weighted logistic regression, a
+class-weighted decision tree, random forest, and gradient boosting. Fifteen
+course presentations are assigned to training, three to validation, and four
+to testing. The held-out test presentations are BBB-2014J, DDD-2014B,
+DDD-2014J, and GGG-2014J. The same presentation assignment is retained across
+landmarks. Thresholds and model/checkpoint selection use validation results;
+the test set is reserved for final reporting.
+
+\subsection{Interpretability, Ablation, and Uncertainty}
+Permutation importance is computed on the held-out test set using decrease in
+average precision. Logistic-regression ablations compare demographics-only,
+behavior-only, assessment-only, and combined feature sets. Subgroup FNR and
+FPR are reported only when a group has at least 100 records and at least 30
+positive and 30 negative examples. Percentile bootstrap intervals use 500
+resamples.
+
+\section{Results}
+\subsection{Model and Checkpoint Comparison}
+\input{generated_model_table.tex}
+
+Gradient boosting at day 84 was selected by validation $F_2$. On the held-out
+presentations it achieved recall of \BestRecall{}, precision of
+\BestPrecision{}, $F_1=\BestFOne$, ROC--AUC of \BestROCAUC{}, and PR--AUC of
+\BestPRAUC{}. Its Brier score was \BestBrier{}. The operating threshold was
+\BestThreshold{}, substantially below 0.5. This produced only
+\BestSpecificity{} specificity: 2,158 of 2,867 non-risk records were flagged.
+Thus, the selected operating point missed only 85 of 1,826 risk cases but
+generated a high false-positive burden.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{early_prediction_recall.png}
+\caption{Recall across prediction checkpoints. Thresholds are selected on the
+validation set using $F_2$.}
+\label{fig:recall}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{early_prediction_auc.png}
+\caption{ROC--AUC across prediction checkpoints on held-out presentations.}
+\label{fig:auc}
+\end{figure}
+
+Discrimination generally improved as assessment information accumulated.
+For gradient boosting, ROC--AUC increased from 0.701 at day 14 to 0.787 at day
+84. Recall remained high at all checkpoints because validation $F_2$
+selected low thresholds; therefore recall alone should not be interpreted as
+evidence that very early predictions are equally useful.
+
+\subsection{Calibration}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{calibration_best_model.png}
+\caption{Calibration of the selected day-84 gradient-boosting model on held-out
+presentations.}
+\label{fig:calibration}
+\end{figure}
+
+The selected model's Brier score was 0.187. The calibration curve in
+Fig.~\ref{fig:calibration} should be interpreted together with the low
+classification threshold: probability quality and binary intervention policy
+are related but distinct.
+
+\subsection{Feature-Family Ablation}
+\input{generated_ablation_table.tex}
+
+In logistic regression, demographics alone had modest discrimination
+(ROC--AUC 0.652; PR--AUC 0.534). Behavioral features improved ROC--AUC to
+0.708, and assessment features to 0.747. The combined feature set reached
+ROC--AUC 0.792 and PR--AUC 0.763, showing complementary information across
+feature families. Because each ablation used a separately optimized
+recall-oriented threshold, raw recall was near one and is not the most useful
+measure for comparing feature families.
+
+\subsection{Feature Importance}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{top_feature_importance.png}
+\caption{Permutation importance of the selected day-84 model, measured by
+decrease in average precision.}
+\label{fig:importance}
+\end{figure}
+
+\input{generated_feature_table.tex}
+
+The strongest features were the last assessment submission day, last VLE
+active day, assessment-score variability, mean assessment score, module
+identity, and late-submission count. This pattern indicates that both
+performance and temporal engagement matter. Importance does not imply
+causality; correlated features may share or mask predictive contribution.
+
+\subsection{Subgroup Error Audit}
+\input{generated_subgroup_table.tex}
+
+At the selected threshold, FNR gaps were small for gender (0.14 percentage
+points) and disability (1.12 points), but the maximum prior-education FNR gap
+was 10.19 points. FPR disparities were substantially larger: 22.01 points
+between gender groups, 21.99 points across prior-education groups, and 46.10
+points across deprivation-band categories when the missing category is
+included. The missing deprivation group was small and had wide intervals, so
+the maximum gap is unstable. Even among observed deprivation bands, FPRs were
+high. The results do not establish that the model is fair; rather, they show
+that the recall-oriented threshold shifts much of the subgroup burden to false
+positive classifications.
+
+\subsection{Sensitivity Analysis}
+When withdrawn records were excluded and the outcome was redefined as failure
+versus pass/distinction, logistic regression achieved recall 0.727,
+precision 0.500, ROC--AUC 0.782, PR--AUC 0.709, and Brier score 0.183 on 5,511
+test records. The performance change confirms that failure and withdrawal are
+related but distinct outcomes and should not be treated as interchangeable in
+all applications.
+
+
+\subsection{Robustness and Capacity-Aware Policies}
+\IfFileExists{generated_bootstrap_ci_table.tex}{%
+\input{generated_bootstrap_ci_table.tex}
+}{%
+\textit{This subsection is generated after running the advanced robustness
+pipeline.}
+}
+
+\IfFileExists{generated_split_stability_table.tex}{%
+\input{generated_split_stability_table.tex}
+}{ }
+
+\IfFileExists{generated_capacity_table.tex}{%
+\input{generated_capacity_table.tex}
+}{ }
+
+\IfFileExists{generated_outcome_specific_table.tex}{%
+\input{generated_outcome_specific_table.tex}
+}{ }
+
+\IfFileExists{figures/capacity_precision_recall.png}{%
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{capacity_precision_recall.png}
+\caption{Precision and recall under capacity-constrained Top-$k$ alert policies.}
+\label{fig:capacity}
+\end{figure}
+}{ }
+
+\IfFileExists{figures/split_stability_roc_auc.png}{%
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{split_stability_roc_auc.png}
+\caption{ROC--AUC variation across repeated presentation-level splits.}
+\label{fig:split-stability}
+\end{figure}
+}{ }
+
+\section{Discussion}
+The landmark analysis shows that useful discrimination is possible on course
+presentations not used for model fitting, but it also exposes a practical
+tradeoff. Selecting thresholds for $F_2$ produced high recall, which is
+attractive when the main goal is to avoid missing students. Yet the selected
+day-84 model flagged roughly three quarters of students who ultimately passed
+or received distinction. An institution with limited advising capacity could
+not treat all flags equally. Deployment would therefore require a
+capacity-aware threshold, ranked outreach, or a second-stage review rather
+than direct automated intervention.
+
+Assessment features contributed more discrimination than VLE behavior alone,
+while combining all feature families performed best. The importance of last
+submission and activity dates suggests that disengagement timing contains
+substantial information. These variables should be interpreted carefully:
+they may identify a developing problem but do not explain why it occurs.
+Interventions based solely on model scores risk treating symptoms rather than
+financial, personal, accessibility, or course-design causes.
+
+The subgroup results illustrate why average performance is insufficient.
+Low FNR differences can coexist with large FPR differences when a low
+threshold predicts risk for most students. In this setting, equality of
+opportunity measured only through FNR would present an incomplete picture.
+Institutions should examine who is unnecessarily flagged, how outreach is
+experienced, and whether support is beneficial rather than punitive.
+
+\section{Limitations}
+First, OULAD represents selected Open University presentations from
+2013--2014; results may not transfer to current platforms, face-to-face
+programs, or other countries. Second, final outcomes are observational labels,
+and prediction does not identify causal mechanisms or effective
+interventions. Third, the primary estimates use one prespecified presentation-level split;
+the advanced robustness analysis reports variation across repeated alternative
+presentation assignments. Fourth, $F_2$ is not an institution-specific cost
+function, so the capacity analysis should be interpreted as a policy
+sensitivity study rather than a universal operating recommendation. Fifth,
+subgroup variables are coarse, missingness is non-random, and small
+intersectional groups are not analyzed. Finally, permutation importance can be
+unstable when predictors are correlated.
+
+\section{Conclusion}
+A leakage-controlled, presentation-held-out OULAD analysis found that
+gradient boosting at day 84 achieved ROC--AUC \BestROCAUC{} and recall
+\BestRecall{}, but the recall-oriented threshold yielded precision
+\BestPrecision{} and specificity \BestSpecificity{}. Assessment timing and
+performance were the strongest predictors, and combined feature families
+outperformed demographic, behavioral, or assessment features alone.
+Subgroup auditing revealed that high recall did not prevent substantial
+false-positive disparities. These findings support temporally valid
+evaluation, calibration reporting, and explicit intervention-capacity
+analysis before educational risk models are considered for operational use.
+
+\section*{Ethical and Reproducibility Statement}
+The study uses an anonymized public dataset. No model is proposed for
+automated exclusion, grading, or disciplinary action. Code should be released
+with fixed random seeds, exact presentation splits, checkpoint definitions,
+and generated tables. Any deployment would require institutional review,
+student consultation, ongoing monitoring, and evidence that the intervention
+itself benefits students.
+
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

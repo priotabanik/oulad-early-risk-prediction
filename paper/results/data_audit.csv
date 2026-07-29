@@ -1,0 +1,8 @@
+table,rows,columns,duplicate_rows,missing_cells,missing_cell_percent
+assessments,206,6,0,11,0.89
+courses,22,3,0,0,0.0
+studentAssessment,173912,5,0,173,0.0199
+studentInfo,32593,12,0,1111,0.2841
+studentRegistration,32593,5,0,22566,13.8471
+studentVle,10655280,6,787170,0,0.0
+vle,6364,6,0,10486,27.4618

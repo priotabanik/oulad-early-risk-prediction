@@ -1,0 +1,35 @@
+\begin{table*}[t]
+\centering
+\caption{Held-out presentation performance across prediction checkpoints. Thresholds were selected using validation data only.}
+\label{tab:all-model-results}
+\small
+\begin{tabular}{llcccccc}
+\toprule
+Day & Model & Precision & Recall & F1 & ROC-AUC & PR-AUC & Brier \\
+\midrule
+14 & Decision tree & 43.6\% & 99.7\% & 0.606 & 0.657 & 0.574 & 0.242 \\
+14 & Gradient boosting & 43.5\% & 99.7\% & 0.605 & 0.701 & 0.644 & 0.219 \\
+14 & Logistic regression & 44.9\% & 98.1\% & 0.616 & 0.719 & 0.661 & 0.213 \\
+14 & Majority baseline & 0.0\% & 0.0\% & 0.000 & 0.500 & 0.434 & 0.434 \\
+14 & Random forest & 44.3\% & 98.4\% & 0.611 & 0.694 & 0.625 & 0.223 \\
+\midrule
+28 & Decision tree & 43.2\% & 99.5\% & 0.602 & 0.669 & 0.572 & 0.250 \\
+28 & Gradient boosting & 45.9\% & 96.7\% & 0.622 & 0.718 & 0.656 & 0.216 \\
+28 & Logistic regression & 47.5\% & 87.7\% & 0.616 & 0.711 & 0.668 & 0.247 \\
+28 & Majority baseline & 0.0\% & 0.0\% & 0.000 & 0.500 & 0.426 & 0.426 \\
+28 & Random forest & 44.1\% & 98.5\% & 0.609 & 0.710 & 0.661 & 0.222 \\
+\midrule
+56 & Decision tree & 43.3\% & 97.7\% & 0.600 & 0.701 & 0.620 & 0.264 \\
+56 & Gradient boosting & 43.0\% & 97.6\% & 0.597 & 0.752 & 0.694 & 0.206 \\
+56 & Logistic regression & 42.9\% & 98.1\% & 0.597 & 0.780 & 0.747 & 0.211 \\
+56 & Majority baseline & 0.0\% & 0.0\% & 0.000 & 0.500 & 0.407 & 0.407 \\
+56 & Random forest & 41.9\% & 99.3\% & 0.590 & 0.742 & 0.694 & 0.230 \\
+\midrule
+84 & Decision tree & 43.9\% & 94.7\% & 0.600 & 0.754 & 0.685 & 0.222 \\
+84 & Gradient boosting & 44.7\% & 95.3\% & 0.608 & 0.787 & 0.740 & 0.187 \\
+84 & Logistic regression & 40.0\% & 99.5\% & 0.570 & 0.792 & 0.763 & 0.245 \\
+84 & Majority baseline & 0.0\% & 0.0\% & 0.000 & 0.500 & 0.389 & 0.389 \\
+84 & Random forest & 43.9\% & 95.7\% & 0.602 & 0.757 & 0.704 & 0.219 \\
+\bottomrule
+\end{tabular}
+\end{table*}

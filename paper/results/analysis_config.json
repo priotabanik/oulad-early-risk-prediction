@@ -1,0 +1,14 @@
+{
+  "checkpoint_days": [
+    14,
+    28,
+    56,
+    84
+  ],
+  "random_state": 42,
+  "threshold_objective": "F2",
+  "best_checkpoint_day": 84,
+  "best_model": "Gradient boosting",
+  "best_threshold": 0.16999999999999998,
+  "primary_label": "Fail or Withdrawn vs Pass or Distinction"
+}

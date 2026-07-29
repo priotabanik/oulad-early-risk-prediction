@@ -1,0 +1,26 @@
+OULAD EARLY-RISK ANALYSIS SUMMARY
+==================================================
+
+Best configuration selected by validation F2:
+Checkpoint day: 84
+Model: Gradient boosting
+Threshold: 0.170
+Recall: 0.9535
+Precision: 0.4465
+F1: 0.6082
+ROC-AUC: 0.7868
+PR-AUC: 0.7395
+Brier score: 0.1865
+
+Ablation results:
+- demographics_only: recall=1.0000, ROC-AUC=0.6516, PR-AUC=0.5345
+- behavior_only: recall=0.9721, ROC-AUC=0.7075, PR-AUC=0.6387
+- assessment_only: recall=0.9496, ROC-AUC=0.7471, PR-AUC=0.6985
+- combined: recall=0.9951, ROC-AUC=0.7922, PR-AUC=0.7626
+
+Largest subgroup gaps:
+- age_band: FNR gap=0.0349, FPR gap=0.0374
+- disability: FNR gap=0.0112, FPR gap=0.0245
+- gender: FNR gap=0.0014, FPR gap=0.2201
+- highest_education: FNR gap=0.1019, FPR gap=0.2199
+- imd_band: FNR gap=0.1325, FPR gap=0.4610
